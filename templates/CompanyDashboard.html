@@ -1,0 +1,196 @@
+{% extends "base.html" %} {% block title %}HR Dashboard{% endblock %} {% block
+Addnav %}
+<li class="nav-item active">
+  <a class="nav-link" href="/HR1/post_job">Post JOB</a>
+</li>
+<li class="nav-item active">
+  <a class="nav-link" href="/audittrail">Audit Trail</a>
+</li>
+{% endblock %} {% block content %}
+<!-- Modern HR Dashboard Styles -->
+<style>
+  .dashboard-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 2px 16px rgba(44, 62, 80, 0.08);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .dashboard-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #1976d2;
+    margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+  .table thead th {
+    background: #1976d2;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+  }
+  .table tbody tr {
+    transition: background 0.2s;
+  }
+  .table tbody tr:hover {
+    background: #e3f2fd;
+  }
+  .btn-info {
+    background: #1976d2;
+    color: #fff;
+    border-radius: 2rem;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+  }
+  .modal-header {
+    background: #1976d2;
+    color: #fff;
+    border-bottom: none;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .modal-content {
+    border-radius: 1rem;
+    box-shadow: 0 2px 16px rgba(44, 62, 80, 0.12);
+  }
+  .form-control:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.15);
+  }
+</style>
+<div class="container">
+  <div class="dashboard-card">
+    <div class="row align-items-center mb-4">
+      <div class="col-12">
+        <div class="dashboard-title">
+          <i class="fas fa-users-cog me-2"></i>HR Dashboard
+        </div>
+        {% if errorMsg %}
+          <div class="alert alert-danger mb-3">{{errorMsg}}</div>
+        {% endif %}
+      </div>
+      <div class="col-12 col-md-8 mx-auto">
+        <form class="row g-3" action="/empSearch" method="POST">
+          <div class="col-12 col-md-8">
+            <input type="text" name="category" id="categoryInput" class="form-control form-control-lg" placeholder="Enter Job Title..." />
+          </div>
+          <div class="col-12 col-md-4 d-grid">
+            <button type="submit" class="btn btn-info btn-lg">
+              <i class="fas fa-search me-2"></i>Search
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+          <thead>
+            <tr>
+              <th class="text-center"><i class="fas fa-hashtag"></i> No</th>
+              <th class="text-center"><i class="fas fa-user-secret"></i> Anonymized ID</th>
+              <th class="text-center"><i class="fas fa-percentage"></i> Matching %</th>
+              <th class="text-center"><i class="fas fa-info-circle"></i> Details</th>
+            </tr>
+          </thead>
+          <tbody id="hr-candidate-table">
+          {% if data %}
+            {% for i in range(len) %}
+              <tr>
+                <td class="text-center fw-bold">{{ i + 1 }}</td>
+                <td class="text-center text-primary">{{ data[i]["anonymized_id"] }}</td>
+                <td class="text-center"><span class="badge bg-success fs-6">{{ data[i]["matching_percentage"] }}%</span></td>
+                <td class="text-center">
+                  <button class="btn btn-info hr_view_cv" data-index="{{ i }}" data-bs-toggle="modal" data-bs-target="#viewdetails">
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4" class="text-center text-muted">No candidates found.</td></tr>
+          {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Candidate Details Modal -->
+<div class="modal fade" id="viewdetails" tabindex="-1" aria-labelledby="viewdetails" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="exampleModalLongTitle">
+          <i class="fas fa-id-card-alt me-2"></i>Candidate Details
+        </h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="fw-bold text-secondary mb-1"><i class="fas fa-file-pdf me-1"></i>Job Description PDF:</label>
+            <a id="view_job_description_pdf" href="#" target="_blank" class="btn btn-outline-primary btn-sm" style="display:none;">View PDF</a>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="fw-bold text-secondary mb-1"><i class="fas fa-user me-1"></i>Name:</label>
+            <input type="text" class="form-control" readonly id="view_name" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="fw-bold text-secondary mb-1"><i class="fab fa-linkedin me-1"></i>LINKEDIN LINK:</label>
+            <input type="text" class="form-control" readonly id="view_linkedin_link" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="fw-bold text-secondary mb-1"><i class="fas fa-lightbulb me-1"></i>SKILLS:</label>
+            <input type="text" class="form-control" readonly id="view_skills" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="fw-bold text-secondary mb-1"><i class="fas fa-certificate me-1"></i>CERTIFICATION:</label>
+            <input type="text" class="form-control" readonly id="view_certificates" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">
+          <i class="fas fa-times"></i> Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Table is now rendered server-side for /empSearch
+  var hrCandidates = JSON.parse('{{ (data | tojson | safe) if data else "[]" }}');
+
+  $(document).on("click", ".hr_view_cv", function () {
+    var idx = $(this).data("index");
+    var candidate = hrCandidates[idx];
+    // Fetch full details from backend
+    $.ajax({
+      url: "/viewdetails",
+      method: "POST",
+      data: { employee_id: candidate.anonymized_id },
+      success: function (data) {
+        $("#view_name").val(data.name);
+        $("#view_linkedin_link").val(data.linkedin_link || "");
+        $("#view_skills").val(data.skills || "");
+        $("#view_certificates").val(data.certificate || "");
+        if (data.job_description_pdf) {
+          $("#view_job_description_pdf").show().attr("href", data.job_description_pdf);
+        } else {
+          $("#view_job_description_pdf").hide();
+        }
+      },
+      error: function () {
+        $("#view_name").val("Error loading details");
+        $("#view_linkedin_link").val("");
+        $("#view_skills").val("");
+        $("#view_certificates").val("");
+        $("#view_job_description_pdf").hide();
+      }
+    });
+  });
+</script>
+
+
+{% endblock %}

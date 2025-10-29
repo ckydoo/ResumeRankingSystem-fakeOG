@@ -1,0 +1,126 @@
+{% extends "base.html" %} {% block title %}Employee Dashboard{% endblock %} {%
+block Addnav %}
+  {% if successMsg %}
+    <div class="alert alert-success alert-dismissible fade show mt-4" role="alert" id="cvStatusAlert">
+      <i class="fas fa-check-circle me-2"></i>
+      {{ successMsg|safe }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% elif errorMsg %}
+    <div class="alert alert-danger alert-dismissible fade show mt-4" role="alert" id="cvStatusAlert">
+      <i class="fas fa-exclamation-triangle me-2"></i>
+      {{ errorMsg|safe }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endif %}
+<li class="nav-item active">
+  <a class="nav-link" style="z-index: 10" href="/HR1/show_job">Jobs</a>
+</li>
+{% endblock %} {% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-lg border-0 rounded-4 mt-5 mb-5">
+        <div class="card-body p-4">
+          <h2 class="card-title text-center text-primary fw-bold mb-4">
+            <i class="fas fa-user-circle me-2"></i>Hello, {{ session['user_name'] }}
+          </h2>
+          <form action="/uploadResume" method="POST" enctype="multipart/form-data">
+            <div class="mb-4">
+              <label class="form-label fs-5 fw-semibold text-secondary mb-2">
+                <i class="fas fa-file-upload me-1"></i>Upload Your Resume
+              </label>
+              <input type="file" class="form-control form-control-lg" name="resume" accept=".pdf, .docx" required />
+              <div class="form-text text-muted mt-1">
+                <i class="fas fa-info-circle me-1"></i>Only .docx or .pdf file types are allowed
+              </div>
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" name="resumeSubmit" class="btn btn-info btn-lg rounded-pill fw-bold">
+                <i class="fas fa-upload me-2"></i>Upload Resume
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Success Modal -->
+<div class="modal fade" id="success_Show" tabindex="-1" aria-labelledby="successLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-success text-white border-0 rounded-top-4">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="{{ url_for('static',filename='images/check.png') }}" style="width: 80px; height: 80px;" class="img-fluid mb-3" />
+  <h2 class="fw-bold text-success" id="successMsgText">{% if successMsg %}{{ successMsg|safe }}{% else %}Successfully Uploaded!{% endif %}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Error Modal -->
+<div class="modal fade" id="error_Show" tabindex="-1" aria-labelledby="errorLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-danger text-white border-0 rounded-top-4">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="{{ url_for('static',filename='images/cross1.png') }}" style="width: 80px; height: 80px;" class="img-fluid mb-3" />
+  <h2 class="fw-bold text-danger" id="errorMsgText">{% if errorMsg %}{{ errorMsg|safe }}{% else %}Please upload your Resume first{% endif %}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
+<script>
+  var $j = jQuery.noConflict();
+
+  // Toast for success
+  function showSuccessToast(message) {
+    var toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4';
+    toast.style.zIndex = 9999;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+    toast.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body fw-bold">
+          <i class="fas fa-check-circle me-2"></i> ${message}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    `;
+    document.body.appendChild(toast);
+    var bsToast = new bootstrap.Toast(toast, { delay: 4000 });
+    bsToast.show();
+    toast.addEventListener('hidden.bs.toast', function () {
+      toast.remove();
+    });
+  }
+
+  // Modal logic moved outside <script> for Jinja2 compatibility
+</script>
+{% if errorMsg %}
+<script>
+  var myModal = new bootstrap.Modal(document.getElementById("error_Show"), { keyboard: true });
+  myModal.show();
+</script>
+{% endif %}
+{% if successMsg %}
+<script>
+  var myModal = new bootstrap.Modal(document.getElementById("success_Show"), { keyboard: true });
+  myModal.show();
+  // Auto-close modal after 4 seconds and show toast
+  setTimeout(function() {
+    myModal.hide();
+    showSuccessToast('Your CV was uploaded successfully!');
+  }, 5000);
+</script>
+{% endif %}
+</script>
+{% endblock %}

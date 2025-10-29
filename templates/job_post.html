@@ -1,0 +1,182 @@
+{% extends "base.html" %} {% block title %}Job POST{% endblock %} {% block
+  Addnav %}
+  <li class="nav-item active">
+    <a class="nav-link" href="/HR_Homepage">HR Homepage</a>
+  </li>
+  {% endblock %}
+
+{% block
+content %}
+<div class="container">
+  {% if errorMsg %}
+    <div class="alert alert-danger text-center fw-bold mb-4">{{errorMsg}}</div>
+  {% endif %}
+  {% if successMsg %}
+    <div class="alert alert-success text-center fw-bold mb-4">{{successMsg}}</div>
+  {% endif %}
+  <div class="d-flex justify-content-end mb-4">
+    <button type="button" class="btn btn-info btn-lg rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#jobpost">
+      <i class="fas fa-plus me-2"></i>Post Job
+    </button>
+  </div>
+  <div class="row g-4">
+    {% for i in range(0,data|length) %}
+    <div class="col-lg-4 col-md-6 col-xs-12">
+      <div class="card shadow-lg border-0 rounded-4 h-100">
+        <div class="card-body p-4">
+          <h5 class="card-title text-center text-primary fw-bold mb-2">
+            <i class="fas fa-briefcase me-2"></i>{{data[i]['Job_Profile']}}
+            <span class="badge rounded-pill bg-warning text-dark ms-2">New</span>
+          </h5>
+          <p class="card-text text-center mb-1">
+            <strong><i class="fas fa-building me-1"></i>Company:</strong> {{data[i]['CompanyName']}}
+          </p>
+          <p class="card-text text-center mb-1">
+            <strong><i class="fas fa-dollar-sign me-1"></i>Salary (USD):</strong> {{ data[i]['Salary'] }}
+          </p>
+          <p class="card-text text-center mb-1">
+            <small class="text-muted"><i class="fas fa-calendar-alt me-1"></i>{{data[i]['LastDate']}}</small>
+          </p>
+          <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-outline-success view_candidates rounded-pill fw-bold" id="{{ data[i]['job_id'] }}" data-bs-toggle="modal" data-bs-target="#view_candidates">
+              <i class="fas fa-users me-2"></i>View Applied Candidates
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<!-- Post Job Modal -->
+<div class="modal fade" id="jobpost" tabindex="-1" aria-labelledby="jobpostLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-primary text-white border-0 rounded-top-4">
+        <h5 class="modal-title fw-bold" id="jobpostLabel"><i class="fas fa-plus me-2"></i>Add Job</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/HR1/add_job" method="POST" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="companyInput" class="form-label fw-semibold">Company</label>
+              <input type="text" class="form-control form-control-lg" id="companyInput" name="company" placeholder="Enter Company Name" required />
+            </div>
+            <div class="col-md-6">
+              <label for="jbInput" class="form-label fw-semibold">Job Profile</label>
+              <input type="text" class="form-control form-control-lg" id="jbInput" name="jp" placeholder="Enter Job Profile" required />
+            </div>
+            <div class="col-md-6">
+              <label for="SalaryInput" class="form-label fw-semibold">Salary (USD)</label>
+              <input type="text" class="form-control form-control-lg" id="SalaryInput" name="salary" placeholder="Enter Package in USD" required />
+            </div>
+            <div class="col-md-6">
+              <label for="LastDateInput" class="form-label fw-semibold">Last Date</label>
+              <input type="date" class="form-control form-control-lg" id="LastDateInput" name="last_date" required />
+            </div>
+            <div class="col-12">
+              <label for="jd" class="form-label fw-semibold">Upload Job Description</label>
+              <input type="file" class="form-control form-control-lg" id="jd" name="jd" required />
+            </div>
+          </div>
+          <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-info btn-lg rounded-pill fw-bold">
+              <i class="fas fa-upload me-2"></i>Submit
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Applied Candidates Modal -->
+<div class="modal fade" id="view_candidates" tabindex="-1" aria-labelledby="viewCandidatesLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-success text-white border-0 rounded-top-4">
+        <h5 class="modal-title fw-bold" id="viewCandidatesLabel"><i class="fas fa-users me-2"></i>Applied Candidates</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-hover table-bordered align-middle">
+          <thead>
+            <tr>
+              <th class="text-center">No.</th>
+              <th class="text-center">Name</th>
+              <th class="text-center">Matching %</th>
+              <th class="text-center">Details</th>
+            </tr>
+          </thead>
+          <tbody id="data"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
+<script>
+  var $j = jQuery.noConflict();
+</script>
+<script>
+  var candidateData = {};
+  $(document).on("click", ".view_candidates", function () {
+    var job_id = $(this).attr("id");
+    $j.ajax({
+      url: "/HR1/view_applied_candidates",
+      method: "POST",
+      data: { job_id: job_id },
+      success: function (data) {
+        if (data[1] == 200) {
+          candidateData = data;
+          var strline = "";
+          for (var i = 0; i < data[0]; i++) {
+            strline +=
+              "<tr><td class='text-center fw-bold'>" +
+              (i + 1) +
+              "</td><td class='text-center text-primary'>" +
+              data[i + 2]["Name"] +
+              "</td><td class='text-center'><span class='badge bg-success fs-6'>" +
+              data[i + 2]["Match"] +
+              "%</span></td><td class='text-center'>" +
+              "<button class='btn btn-info view_cv rounded-pill fw-bold' data-index='" + (i + 2) + "'><i class='fas fa-eye me-1'></i>View</button>" +
+              "</td></tr>";
+          }
+          document.getElementById("data").innerHTML = strline;
+        }
+        if (data.StatusCode == 400) {
+          alert("Failed");
+        }
+      },
+    });
+  });
+
+  $(document).on("click", ".view_cv", function () {
+    var idx = $(this).data("index");
+    var candidate = candidateData[idx];
+    var details = "<div class='p-3'>" +
+      "<h5 class='fw-bold text-primary mb-2'><i class='fas fa-user me-2'></i>" + candidate.Name + "</h5>" +
+      "<p><strong><i class='fas fa-lightbulb me-1'></i>Skills:</strong> " + candidate.Skills.join(", ") + "</p>" +
+      "<p><strong><i class='fas fa-briefcase me-1'></i>Experience:</strong> " + candidate.Experience.join(", ") + "</p>" +
+      "<p><strong><i class='fas fa-user-tie me-1'></i>Worked As:</strong> " + candidate.WorkedAs.join(", ") + "</p>" +
+      "</div>";
+    $("#cvDetails").html(details);
+    $("#cvModal").modal("show");
+  });
+</script>
+
+<!-- Modal for candidate details -->
+<div class="modal fade" id="cvModal" tabindex="-1" aria-labelledby="cvModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-info text-white border-0 rounded-top-4">
+        <h5 class="modal-title fw-bold" id="cvModalLabel"><i class="fas fa-id-card-alt me-2"></i>Candidate Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="cvDetails"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
